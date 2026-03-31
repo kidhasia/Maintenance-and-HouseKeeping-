@@ -1,124 +1,61 @@
-export type Role =
-  | 'housekeeper'
-  | 'maintenance'
-  | 'supervisor'
-  | 'front_desk'
-  | 'admin'
-
-export type TaskType =
-  | 'housekeeping'
-  | 'maintenance'
-  | 'inspection'
-  | 'preventive'
-
-export type TaskStatus =
-  | 'new'
-  | 'assigned'
-  | 'in_progress'
-  | 'waiting'
-  | 'completed'
-  | 'verified'
-
-export type Priority = 'high' | 'medium' | 'low'
-
-export type IssueSkill = 'electrical' | 'plumbing' | 'general' | 'hvac'
-
-export type RoomOperationalStatus =
-  | 'dirty'
-  | 'cleaning'
-  | 'maintenance_required'
-  | 'inspection'
-  | 'ready'
-
-export type CleaningStatus =
-  | 'not_started'
-  | 'in_progress'
-  | 'done_pending_inspection'
-
-export interface StaffUser {
-  id: string
-  name: string
-  role: Role
-  skillIds: IssueSkill[]
-  /** Simulated current open task count */
-  workload: number
-  /** Hour 0–23 when on shift */
-  shiftStart: number
-  shiftEnd: number
-}
+export type RoomStatus = 'available' | 'occupied' | 'cleaning' | 'maintenance' | 'out_of_order'
+export type IssueStatus = 'new' | 'assigned' | 'in_progress' | 'done' | 'verification'
+export type TaskStatus = 'assigned' | 'accepted' | 'in_progress' | 'done' | 'closed'
 
 export interface Room {
   id: string
   number: string
-  floor: number
-  operationalStatus: RoomOperationalStatus
-  cleaningStatus: CleaningStatus
+  status: RoomStatus
 }
 
-export interface InventoryItem {
+export interface Issue {
   id: string
-  name: string
-  sku: string
-  quantity: number
-  lowStockThreshold: number
-  unit: string
-}
-
-export interface PartsUsed {
-  inventoryId: string
-  qty: number
-}
-
-export interface MaintenanceTask {
-  id: string
-  name: string
   roomId: string
-  taskType: TaskType
-  issueType?: IssueSkill
-  issueCategory?: string
-  assignedToId: string | null
-  priority: Priority
-  status: TaskStatus
+  equipment: string
   description: string
-  imageDataUrl?: string
-  slaDeadline: string
+  priority: 0 | 1 | 2 | 3
+  status: IssueStatus
+  issueType: string
+  image?: string
   createdAt: string
-  createdById: string
-  completedById?: string
-  workDone?: string
-  partsUsed?: PartsUsed[]
-  escalationLevel: number
-  /** Preventive template id if generated */
-  preventiveSource?: string
+  comments: string[]
+  assignedUserId?: string
 }
 
-export interface HousekeepingLog {
+export interface Task {
   id: string
+  issueId: string
   roomId: string
-  housekeeperId: string
-  cleaningStatus: CleaningStatus
-  issuesReportedIds: string[]
-  updatedAt: string
+  status: TaskStatus
+  technicianId?: string
+  startedAt?: number
+  elapsedMs: number
+  notes?: string
+  beforeImage?: string
+  afterImage?: string
 }
 
-export type NotificationChannel = 'in_app' | 'email' | 'push'
-
-export interface AppNotification {
+export interface User {
   id: string
+  name: string
+  role: 'technician' | 'supervisor' | 'housekeeping'
+}
+
+export interface PreventiveMaintenance {
+  id: string
+  equipment: string
+  frequency: string
+  nextRun: string
+  status: 'scheduled' | 'overdue' | 'completed'
+}
+
+export interface ActivityItem {
+  id: string
+  message: string
   at: string
-  channel: NotificationChannel
-  title: string
-  body: string
-  read: boolean
-  userId?: string
-  roleTarget?: Role
 }
 
-export interface PreventiveSchedule {
+export interface ToastMessage {
   id: string
-  label: string
-  taskType: TaskType
-  issueSkill: IssueSkill
-  intervalDays: number
-  lastRunAt: string | null
+  text: string
 }
